@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>暑假全能英雄 | 数学·语文·英语 每日挑战</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+        body { margin:0; background:linear-gradient(135deg,#1e6b5e 0%,#1d8a6b 100%); min-height:100vh; padding:20px; font-family:'Segoe UI','Comic Neue','Poppins',system-ui,sans-serif; }
+        .app-container { max-width:1100px; margin:0 auto; background:#fffaf0; border-radius:64px; box-shadow:0 25px 40px rgba(0,0,0,0.2); overflow:hidden; }
+        .hero-banner { background:#ffcd7e; padding:18px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:5px solid #f7b05e; }
+        .day-info { background:#3b2a1f; padding:8px 20px; border-radius:60px; color:#ffeaac; font-weight:bold; font-size:1.2rem; box-shadow:inset 0 -1px 0 #5f4a33, 0 5px 8px rgba(0,0,0,0.1); }
+        .stars-box { background:#f5e5c8; border-radius:50px; padding:6px 18px; display:flex; align-items:center; gap:12px; font-size:1.5rem; font-weight:bold; color:#c46b1a; }
+        .star-count { font-size:1.8rem; letter-spacing:4px; color:#f5b042; }
+        .btn-group { display:flex; gap:8px; flex-wrap:wrap; }
+        .action-btn { background:#aa7a4c; border:none; padding:8px 14px; border-radius:40px; color:white; cursor:pointer; font-size:0.8rem; transition:all 0.2s; }
+        .action-btn:hover { background:#8b6340; transform:scale(1.05); }
+        .action-btn:active { transform:scale(0.95); }
+        .reset-btn { background:#e74c3c; }
+        .sound-toggle.on { background:#27ae60; }
+        .difficulty-strip { background:#f0d9a8; padding:12px 20px; border-radius:40px; margin:16px 24px 0 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+        .difficulty-label { font-weight:bold; font-size:1rem; color:#5e3a1c; }
+        .diff-btn { background:#e9dccd; border:2px solid transparent; padding:8px 16px; border-radius:30px; cursor:pointer; font-weight:500; transition:all 0.2s; font-size:0.9rem; }
+        .diff-btn.active { background:#f5ac4b; color:white; border-color:#d4860a; box-shadow:0 2px 8px rgba(0,0,0,0.2); }
+        .diff-btn:hover:not(.active):not(.locked) { background:#d4c4a8; }
+        .diff-btn.locked { opacity:0.5; cursor:not-allowed; }
+        .calendar-strip { background:#f8e5c2; padding:16px 20px; border-radius:48px; margin:16px 24px 0 24px; box-shadow:inset 0 1px 4px #fff3e0, 0 6px 12px rgba(0,0,0,0.05); }
+        .calendar-title { font-weight:bold; margin-bottom:12px; font-size:1.1rem; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; }
+        .streak-info { background:#ff8c00; color:white; padding:4px 12px; border-radius:20px; font-size:0.85rem; }
+        .days-grid { display:flex; flex-wrap:wrap; gap:12px; justify-content:flex-start; align-items:center; }
+        .day-badge { background:#e9dccd; width:54px; text-align:center; padding:8px 0; border-radius:36px; font-weight:bold; font-size:0.9rem; color:#5e3a1c; transition:0.1s; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+        .day-badge.completed { background:#ffb347; color:white; box-shadow:0 0 0 2px #ffe5b4; }
+        .day-badge.today { border:3px solid #008b5c; background:#cde6d7; font-weight:bold; }
+        .day-badge.future { opacity:0.5; background:#bcae8f; color:#2f2419; }
+        .challenge-panel { padding:16px 24px 28px 24px; }
+        .today-header { background:#ffe1a0; border-radius:40px; padding:12px 20px; font-weight:bold; font-size:1.4rem; display:flex; align-items:center; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
+        .subject-badge { background:#f5ac4b; padding:5px 15px; border-radius:60px; font-size:0.9rem; color:white; }
+        .questions-list { display:flex; flex-direction:column; gap:28px; }
+        .question-card { background:white; border-radius:48px; padding:18px 20px; box-shadow:0 8px 18px rgba(0,0,0,0.05); border:1px solid #ffe2b5; transition:all 0.3s; }
+        .question-card.correct { border-color:#27ae60; box-shadow:0 0 20px rgba(39,174,96,0.2); }
+        .question-card.wrong { border-color:#e74c3c; box-shadow:0 0 20px rgba(231,76,60,0.2); animation:shake 0.5s ease; }
+        @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+        .question-text { font-size:1.3rem; font-weight:600; margin-bottom:16px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .subject-icon { background:#cfb284; border-radius:40px; padding:4px 12px; font-size:0.8rem; color:white; }
+        .difficulty-tag { padding:2px 8px; border-radius:12px; font-size:0.7rem; font-weight:bold; }
+        .difficulty-tag.easy { background:#27ae60; color:white; }
+        .difficulty-tag.medium { background:#f39c12; color:white; }
+        .difficulty-tag.hard { background:#e74c3c; color:white; }
+        .options { display:flex; flex-wrap:wrap; gap:12px; margin-top:6px; }
+        .opt-label { background:#f5ecdc; padding:10px 18px; border-radius:60px; cursor:pointer; transition:all 0.15s; font-weight:500; border:1px solid #e2cfaa; flex:1 0 auto; text-align:center; display:block; }
+        .opt-label:hover { background:#e8dcc8; }
+        input[type="radio"] { display:none; }
+        input[type="radio"]:checked + .opt-label { background:#89c7b0; border-color:#1f6e58; color:white; box-shadow:0 2px 6px rgba(0,0,0,0.2); }
+        .question-feedback { margin-top:10px; font-size:0.9rem; color:#e67e22; padding-left:8px; }
+        .submit-area { margin:32px 0 20px; text-align:center; }
+        .submit-btn { background:#f0a24b; border:none; font-size:1.5rem; font-weight:bold; padding:14px 32px; border-radius:60px; color:white; cursor:pointer; box-shadow:0 7px 0 #b4621a; transition:0.05s linear; width:80%; max-width:300px; }
+        .submit-btn:active { transform:translateY(3px); box-shadow:0 3px 0 #b4621a; }
+        .submit-btn:disabled { opacity:0.6; transform:none; cursor:default; }
+        .global-msg { background:#e7f0e6; border-radius:40px; padding:10px 18px; text-align:center; margin-top:12px; font-weight:500; }
+        .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:1000; justify-content:center; align-items:center; padding:20px; }
+        .modal-overlay.active { display:flex; }
+        .modal-content { background:#fffaf0; border-radius:32px; padding:24px; max-width:600px; width:100%; max-height:80vh; overflow-y:auto; position:relative; animation:slideUp 0.3s ease; }
+        @keyframes slideUp { from{transform:translateY(50px);opacity:0} to{transform:translateY(0);opacity:1} }
+        .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        .modal-title { font-size:1.5rem; font-weight:bold; color:#3b2a1f; }
+        .modal-close { background:#e74c3c; border:none; color:white; width:36px; height:36px; border-radius:50%; font-size:1.2rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+        .wrong-filter { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+        .filter-btn { background:#e9dccd; border:none; padding:8px 16px; border-radius:20px; cursor:pointer; font-weight:500; transition:all 0.2s; }
+        .filter-btn.active { background:#f5ac4b; color:white; }
+        .wrong-item { background:white; border-radius:20px; padding:16px; margin-bottom:12px; border:1px solid #ffe2b5; }
+        .wrong-item-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+        .wrong-count { background:#e74c3c; color:white; padding:2px 10px; border-radius:12px; font-size:0.8rem; }
+        .wrong-btn { background:#27ae60; border:none; color:white; padding:8px 16px; border-radius:20px; cursor:pointer; font-size:0.85rem; margin-top:12px; }
+        .empty-msg { text-align:center; color:#888; padding:40px; font-size:1.1rem; }
+        .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:16px; margin-bottom:24px; }
+        .stat-card { background:white; border-radius:20px; padding:16px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+        .stat-value { font-size:2rem; font-weight:bold; color:#f5ac4b; }
+        .stat-label { font-size:0.85rem; color:#666; margin-top:4px; }
+        .subject-stat-item { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+        .subject-stat-label { width:80px; font-weight:bold; }
+        .progress-bar { flex:1; height:24px; background:#e9dccd; border-radius:12px; overflow:hidden; }
+        .progress-fill { height:100%; border-radius:12px; transition:width 0.5s ease; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem; }
+        .progress-fill.math { background:#3498db; }
+        .progress-fill.chinese { background:#e74c3c; }
+        .progress-fill.english { background:#27ae60; }
+        .achievements-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; }
+        .achievement-card { background:white; border-radius:20px; padding:16px; text-align:center; box-shadow:0 4px 12px rgba(0,0,0,0.05); }
+        .achievement-card.unlocked { background:linear-gradient(135deg,#fff3e0,#ffe0b2); border:2px solid #ffb74d; }
+        .achievement-card.locked { opacity:0.5; filter:grayscale(50%); }
+        .achievement-icon { font-size:2.5rem; margin-bottom:8px; }
+        .achievement-name { font-weight:bold; font-size:0.95rem; margin-bottom:4px; }
+        .achievement-desc { font-size:0.8rem; color:#666; }
+        .confetti-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; overflow:hidden; }
+        .confetti { position:absolute; width:10px; height:10px; top:-10px; animation:confettiFall 3s ease-in forwards; }
+        @keyframes confettiFall { 0%{transform:translateY(0) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+        .combo-display { position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); font-size:4rem; font-weight:bold; color:#ff6b35; text-shadow:0 4px 8px rgba(0,0,0,0.3); pointer-events:none; z-index:9998; animation:comboAnim 1s ease-out forwards; }
+        @keyframes comboAnim { 0%{transform:translate(-50%,-50%) scale(0.5);opacity:0} 50%{transform:translate(-50%,-50%) scale(1.2);opacity:1} 100%{transform:translate(-50%,-50%) scale(1);opacity:0} }
+        footer { text-align:center; font-size:0.7rem; padding:16px; background:#efdfbf; color:#6b4c2c; }
+        @keyframes bounceStar { 0%{transform:scale(1)} 80%{transform:scale(1.3)} 100%{transform:scale(1)} }
+        .star-animation { animation:bounceStar 0.4s ease; }
+        @media(max-width:650px) { .question-text{font-size:1.1rem} .opt-label{padding:6px 12px;font-size:0.9rem} .hero-banner{flex-direction:column;align-items:flex-start} }
+    </style>
+</head>
+<body>
+<div class="app-container" id="app">
+    <div class="hero-banner">
+        <div class="day-info" id="dayInfo">暑假 第1天</div>
+        <div class="stars-box">🌟 累计星星 <span class="star-count" id="totalStars">0</span></div>
+        <div class="btn-group">
+            <button class="action-btn" id="wrongBookBtn">📝 错题本</button>
+            <button class="action-btn" id="statsBtn">📊 统计</button>
+            <button class="action-btn" id="achievementsBtn">🏆 成就</button>
+            <button class="action-btn sound-toggle on" id="soundBtn">🔊 音效</button>
+            <button class="action-btn" id="exportBtn">💾 导出</button>
+            <button class="action-btn" id="importBtn">📂 导入</button>
+            <button class="action-btn reset-btn" id="resetBtn">🔄 重置</button>
+            <button class="action-btn" id="debugBtn" style="background:#8e44ad;" onclick="showDebug()">🐛 调试</button>
+        </div>
+    </div>
+    <div class="difficulty-strip">
+        <span class="difficulty-label">🎯 难度选择：</span>
+        <button class="diff-btn active" data-level="1">⭐ 入门</button>
+        <button class="diff-btn locked" data-level="2">⭐⭐ 进阶</button>
+        <button class="diff-btn locked" data-level="3">⭐⭐⭐ 挑战</button>
+    </div>
+    <div class="calendar-strip">
+        <div class="calendar-title">
+            <span>📅 暑假打卡日历</span>
+            <span class="streak-info" id="streakInfo">🔥 连续 0 天</span>
+        </div>
+        <div class="days-grid" id="daysGrid"></div>
+    </div>
+    <div class="challenge-panel">
+        <div class="today-header">🎯 今日挑战 <span class="subject-badge">数学+语文+英语</span></div>
+        <div id="questionsContainer" class="questions-list"></div>
+        <div class="submit-area"><button class="submit-btn" id="submitBtn">✨ 提交今日挑战 ✨</button></div>
+        <div class="global-msg" id="globalMsg">✨ 全部答对即可获得今日星星 ✨</div>
+    </div>
+    <footer>⭐ 每天一组新题目，集满星星⭐ 暑假结束你就是全能小英雄！</footer>
+</div>
+
+<div class="modal-overlay" id="wrongBookModal">
+    <div class="modal-content">
+        <div class="modal-header"><span class="modal-title">📝 错题本</span><button class="modal-close" id="closeWrongModal">×</button></div>
+        <div class="wrong-filter">
+            <button class="filter-btn active" data-filter="all">全部</button>
+            <button class="filter-btn" data-filter="math">🔢 数学</button>
+            <button class="filter-btn" data-filter="chinese">📖 语文</button>
+            <button class="filter-btn" data-filter="english">🇬🇧 英语</button>
+        </div>
+        <div id="wrongBookContent"></div>
+    </div>
+</div>
+<div class="modal-overlay" id="statsModal">
+    <div class="modal-content">
+        <div class="modal-header"><span class="modal-title">📊 学习统计</span><button class="modal-close" id="closeStatsModal">×</button></div>
+        <div id="statsContent"></div>
+    </div>
+</div>
+<div class="modal-overlay" id="achievementsModal">
+    <div class="modal-content">
+        <div class="modal-header"><span class="modal-title">🏆 成就徽章</span><button class="modal-close" id="closeAchievementsModal">×</button></div>
+        <div id="achievementsContent"></div>
+    </div>
+</div>
+<input type="file" id="importFile" accept=".json" style="display:none">
+
+<!-- 调试面板 -->
+<div id="debugPanel" style="display:none;position:fixed;top:0;left:0;width:100%;background:#1a1a2e;color:#0f0;padding:12px;font-family:monospace;font-size:13px;z-index:99999;max-height:45vh;overflow-y:auto;border-bottom:3px solid #0f0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:#ff0;">🔍 调试面板</strong>
+        <div>
+            <button onclick="document.getElementById('debugPanel').style.display='none'" style="background:#e74c3c;color:#fff;border:none;padding:4px 12px;border-radius:8px;cursor:pointer;font-size:12px;">关闭</button>
+            <button onclick="location.reload()" style="background:#3498db;color:#fff;border:none;padding:4px 12px;border-radius:8px;cursor:pointer;font-size:12px;margin-left:4px;">刷新</button>
+        </div>
+    </div>
+    <div id="debugLog"></div>
+</div>
+
+<script>
+// === 调试日志 ===
+var _dbgLines = [];
+function dbg(msg) {
+    _dbgLines.push('[' + new Date().toLocaleTimeString() + '] ' + msg);
+    var el = document.getElementById('debugLog');
+    if (el) el.innerHTML = _dbgLines.join('<br>');
+    console.log('[暑假英雄] ' + msg);
+}
+function showDebug() {
+    document.getElementById('debugPanel').style.display = 'block';
+}
+// 连续点击星星5次打开调试面板
+var _starClicks = 0, _starTimer = null;
+
+dbg('脚本开始加载...');
+try {
+
+// ==================== 题库 ====================
+var MATH_QUESTIONS = [
+    // === 入门 (difficulty:1) 20题 ===
+    {text:"35 + 28 = ?",options:["53","63","73","62"],correct:1,difficulty:1},
+    {text:"8 × 7 = ?",options:["48","56","64","54"],correct:1,difficulty:1},
+    {text:"72 ÷ 9 = ?",options:["7","8","9","6"],correct:1,difficulty:1},
+    {text:"9 × 9 = ?",options:["72","81","79","89"],correct:1,difficulty:1},
+    {text:"42 ÷ 6 = ?",options:["6","7","8","9"],correct:1,difficulty:1},
+    {text:"500克 + 500克 = ? 千克",options:["1千克","1000千克","2千克","1.5千克"],correct:0,difficulty:1},
+    {text:"最小的三位数是几？",options:["100","101","99","110"],correct:0,difficulty:1},
+    {text:"15 + 26 = ?",options:["31","41","51","39"],correct:1,difficulty:1},
+    {text:"6 × 9 = ?",options:["45","54","63","56"],correct:1,difficulty:1},
+    {text:"36 ÷ 4 = ?",options:["7","8","9","6"],correct:2,difficulty:1},
+    {text:"100 - 37 = ?",options:["63","73","57","67"],correct:0,difficulty:1},
+    {text:"7 × 8 = ?",options:["48","54","56","63"],correct:2,difficulty:1},
+    {text:"48 ÷ 8 = ?",options:["5","6","7","8"],correct:1,difficulty:1},
+    {text:"23 + 45 = ?",options:["58","68","78","65"],correct:1,difficulty:1},
+    {text:"5 × 6 = ?",options:["25","30","35","36"],correct:1,difficulty:1},
+    {text:"81 ÷ 9 = ?",options:["7","8","9","6"],correct:2,difficulty:1},
+    {text:"64 - 28 = ?",options:["36","46","34","44"],correct:0,difficulty:1},
+    {text:"3 × 7 = ?",options:["18","21","24","28"],correct:1,difficulty:1},
+    {text:"56 ÷ 7 = ?",options:["7","8","9","6"],correct:1,difficulty:1},
+    {text:"45 + 38 = ?",options:["73","83","77","87"],correct:1,difficulty:1},
+    // === 进阶 (difficulty:2) 20题 ===
+    {text:"最小的三位数减去最大的两位数是多少？",options:["1","10","0","99"],correct:0,difficulty:2},
+    {text:"长方形的长6cm，宽4cm，周长是多少？",options:["20cm","24cm","18cm","22cm"],correct:0,difficulty:2},
+    {text:"分针从12走到3，走了多少分钟？",options:["15分钟","20分钟","30分钟","10分钟"],correct:0,difficulty:2},
+    {text:"一箱牛奶有18盒，每天喝2盒，可以喝几天？",options:["7天","8天","9天","10天"],correct:2,difficulty:2},
+    {text:"正方形边长5米，面积是多少？",options:["20㎡","25㎡","15㎡","30㎡"],correct:1,difficulty:2},
+    {text:"125 + 275 = ?",options:["300","400","350","450"],correct:1,difficulty:2},
+    {text:"56 ÷ 7 × 3 = ?",options:["21","24","27","18"],correct:1,difficulty:2},
+    {text:"一个三角形有几条边？",options:["2","3","4","5"],correct:1,difficulty:2},
+    {text:"2小时等于多少分钟？",options:["60分钟","100分钟","120分钟","90分钟"],correct:2,difficulty:2},
+    {text:"500 - 185 = ?",options:["315","325","285","305"],correct:0,difficulty:2},
+    {text:"小明有15元，买了一支8元的笔，还剩多少？",options:["5元","6元","7元","8元"],correct:2,difficulty:2},
+    {text:"200 + 350 = ?",options:["450","550","650","500"],correct:1,difficulty:2},
+    {text:"8 × 6 + 10 = ?",options:["48","56","58","50"],correct:2,difficulty:2},
+    {text:"1米 = ? 厘米",options:["10厘米","100厘米","1000厘米","50厘米"],correct:1,difficulty:2},
+    {text:"一个长方形长7cm，宽3cm，周长是多少？",options:["20cm","21cm","22cm","24cm"],correct:0,difficulty:2},
+    {text:"450 - 260 = ?",options:["190","210","200","180"],correct:0,difficulty:2},
+    {text:"7 × 5 - 12 = ?",options:["20","23","25","28"],correct:1,difficulty:2},
+    {text:"3天等于多少小时？",options:["36小时","48小时","72小时","24小时"],correct:2,difficulty:2},
+    {text:"小红有24颗糖，平均分给6个小朋友，每人几颗？",options:["3颗","4颗","5颗","6颗"],correct:1,difficulty:2},
+    {text:"1千克 = ? 克",options:["10克","100克","1000克","500克"],correct:2,difficulty:2},
+    // === 挑战 (difficulty:3) 20题 ===
+    {text:"1/2 + 1/2 = ?",options:["1","1/2","2/4","1/4"],correct:0,difficulty:3},
+    {text:"25 × 4 = ?",options:["75","100","125","90"],correct:1,difficulty:3},
+    {text:"一个长方形长8cm，宽5cm，面积是多少？",options:["26㎡","40㎡","35㎡","30㎡"],correct:1,difficulty:3},
+    {text:"1千米 = ? 米",options:["100米","1000米","10000米","500米"],correct:1,difficulty:3},
+    {text:"345 + 655 = ?",options:["900","1000","950","1050"],correct:1,difficulty:3},
+    {text:"72 ÷ 8 + 15 = ?",options:["22","24","21","23"],correct:1,difficulty:3},
+    {text:"144 ÷ 12 = ?",options:["11","12","13","14"],correct:1,difficulty:3},
+    {text:"正方形周长20cm，边长是多少？",options:["4cm","5cm","10cm","8cm"],correct:1,difficulty:3},
+    {text:"1/4 + 2/4 = ?",options:["3/4","3/8","1/2","2/4"],correct:0,difficulty:3},
+    {text:"小红买了3本书，每本12元，一共花了多少？",options:["24元","36元","48元","30元"],correct:1,difficulty:3},
+    {text:"15 × 6 = ?",options:["60","75","90","80"],correct:2,difficulty:3},
+    {text:"1000 - 468 = ?",options:["532","542","632","522"],correct:0,difficulty:3},
+    {text:"三角形三个角加起来等于多少度？",options:["90度","180度","360度","270度"],correct:1,difficulty:3},
+    {text:"3/4 - 1/4 = ?",options:["1/2","2/4","1/4","3/4"],correct:0,difficulty:3},
+    {text:"长方形面积=长×宽，长9cm宽6cm，面积是？",options:["45㎡","54㎡","30㎡","48㎡"],correct:1,difficulty:3},
+    {text:"250 × 4 = ?",options:["750","1000","500","1250"],correct:1,difficulty:3},
+    {text:"8时30分减去7时45分等于多少？",options:["35分钟","45分钟","55分钟","50分钟"],correct:1,difficulty:3},
+    {text:"把12个苹果平均分成4份，每份几个？",options:["2个","3个","4个","6个"],correct:1,difficulty:3},
+    {text:"568 + 432 = ?",options:["900","1000","1100","950"],correct:1,difficulty:3},
+    {text:"1米-35厘米 = ? 厘米",options:["55厘米","65厘米","75厘米","70厘米"],correct:1,difficulty:3},
+    // === 新增: 二升三衔接 (difficulty:1) 10题 ===
+    {text:"4 × 5 = ?",options:["15","20","25","30"],correct:1,difficulty:1},
+    {text:"36 ÷ 6 = ?",options:["5","6","7","8"],correct:1,difficulty:1},
+    {text:"100 - 45 = ?",options:["55","65","45","54"],correct:0,difficulty:1},
+    {text:"7 + 8 = ?",options:["14","15","16","13"],correct:1,difficulty:1},
+    {text:"9 × 3 = ?",options:["24","27","21","30"],correct:1,difficulty:1},
+    {text:"54 ÷ 9 = ?",options:["5","6","7","8"],correct:1,difficulty:1},
+    {text:"200 + 300 = ?",options:["400","500","600","550"],correct:1,difficulty:1},
+    {text:"8 × 8 = ?",options:["56","64","72","48"],correct:1,difficulty:1},
+    {text:"45 ÷ 5 = ?",options:["8","9","7","6"],correct:1,difficulty:1},
+    {text:"1千克 = ? 克",options:["100克","500克","1000克","10克"],correct:2,difficulty:1},
+    // === 新增: 二升三衔接 (difficulty:2) 5题 ===
+    {text:"一个三角形有3条边，4个三角形有几条边？",options:["7条","10条","12条","9条"],correct:2,difficulty:2},
+    {text:"小明买了4支铅笔，每支2元，一共花了多少？",options:["6元","8元","10元","12元"],correct:1,difficulty:2},
+    {text:"35 ÷ 7 × 2 = ?",options:["8","10","12","14"],correct:1,difficulty:2},
+    {text:"一节课40分钟，课间休息10分钟，一共多少分钟？",options:["40分钟","45分钟","50分钟","60分钟"],correct:2,difficulty:2},
+    {text:"正方形边长4cm，周长是多少？",options:["8cm","12cm","16cm","20cm"],correct:2,difficulty:2},
+    // === 新增: 二升三衔接 (difficulty:3) 5题 ===
+    {text:"2/5 + 2/5 = ?",options:["4/5","4/10","2/5","1/5"],correct:0,difficulty:3},
+    {text:"长方形长10cm，宽6cm，面积是多少？",options:["16㎡","60㎡","32㎡","48㎡"],correct:1,difficulty:3},
+    {text:"345 - 167 = ?",options:["178","188","168","198"],correct:0,difficulty:3},
+    {text:"48 ÷ 6 + 25 = ?",options:["31","33","29","35"],correct:1,difficulty:3},
+    {text:"1千米 = ? 米",options:["100米","500米","1000米","10000米"],correct:2,difficulty:3}
+];
+
+var CHINESE_QUESTIONS = [
+    // === 入门 (difficulty:1) 20题 ===
+    {text:"床前明月光，疑是地上霜。 下一句是？",options:["举头望明月","低头思故乡","处处闻啼鸟","粒粒皆辛苦"],correct:1,difficulty:1},
+    {text:"锄禾日当午，汗滴禾下土。 这首诗的名字是？",options:["《悯农》","《静夜思》","《春晓》","《登鹳雀楼》"],correct:0,difficulty:1},
+    {text:"成语画蛇____足 补充完整",options:["填","添","加","追"],correct:1,difficulty:1},
+    {text:"春眠不觉晓，处处闻啼鸟。 作者是谁？",options:["李白","杜甫","孟浩然","白居易"],correct:2,difficulty:1},
+    {text:"白日依山尽，黄河入海流 出自哪首诗？",options:["《登鹳雀楼》","《静夜思》","《春晓》","《悯农》"],correct:0,difficulty:1},
+    {text:"两个黄鹂鸣翠柳 的下一句是？",options:["一行白鹭上青天","春风又绿江南岸","低头思故乡","粒粒皆辛苦"],correct:0,difficulty:1},
+    {text:"鹅鹅鹅，曲项向天歌 的作者是？",options:["骆宾王","李白","杜甫","王维"],correct:0,difficulty:1},
+    {text:"危楼高百尺 的下一句是？",options:["手可摘星辰","不敢高声语","恐惊天上人","更上一层楼"],correct:0,difficulty:1},
+    {text:"千山鸟飞绝 的下一句是？",options:["万径人踪灭","孤舟蓑笠翁","独钓寒江雪","千山鸟飞绝"],correct:0,difficulty:1},
+    {text:"离离原上草 的下一句是？",options:["一岁一枯荣","春风吹又生","野火烧不尽","远芳侵古道"],correct:0,difficulty:1},
+    {text:"红豆生南国 的下一句是？",options:["春来发几枝","此物最相思","愿君多采撷","秋来发故枝"],correct:0,difficulty:1},
+    {text:"松下问童子 的下一句是？",options:["言师采药去","只在此山中","云深不知处","归卧南山陲"],correct:0,difficulty:1},
+    {text:"返景入深林 的下一句是？",options:["复照青苔上","明月来相照","深林人不知","独坐幽篁里"],correct:0,difficulty:1},
+    {text:"迟日江山丽 的下一句是？",options:["春风花草香","泥融飞燕子","沙暖睡鸳鸯","润物细无声"],correct:0,difficulty:1},
+    {text:"好雨知时节 的下一句是？",options:["当春乃发生","随风潜入夜","润物细无声","野径云俱黑"],correct:0,difficulty:1},
+    {text:"解落三秋叶 的下一句是？",options:["能开二月花","过江千尺浪","入竹万竿斜","吹落九月花"],correct:0,difficulty:1},
+    {text:"百川东到海 的下一句是？",options:["何时复西归","少壮不努力","老大徒伤悲","百川归大海"],correct:0,difficulty:1},
+    {text:"草长莺飞二月天 的下一句是？",options:["拂堤杨柳醉春烟","儿童散学归来早","忙趁东风放纸鸢","春城无处不飞花"],correct:0,difficulty:1},
+    {text:"泉眼无声惜细流 的下一句是？",options:["树阴照水爱晴柔","小荷才露尖尖角","早有蜻蜓立上头","映日荷花别样红"],correct:0,difficulty:1},
+    {text:"月落乌啼霜满天 的下一句是？",options:["江枫渔火对愁眠","姑苏城外寒山寺","夜半钟声到客船","日暮乡关何处是"],correct:0,difficulty:1},
+    // === 进阶 (difficulty:2) 20题 ===
+    {text:"对牛弹琴 这个成语比喻什么？",options:["音乐好听","说话不看对象","很认真","跑得很快"],correct:1,difficulty:2},
+    {text:"欲穷千里目，更上一层楼。 描写的是哪座楼？",options:["黄鹤楼","鹳雀楼","岳阳楼","滕王阁"],correct:1,difficulty:2},
+    {text:"小荷才露尖尖角，早有蜻蜓立上头。 描写的季节是？",options:["春天","夏天","秋天","冬天"],correct:1,difficulty:2},
+    {text:"亡羊补牢 的牢是什么意思？",options:["坚固","监狱","羊圈","牢固"],correct:2,difficulty:2},
+    {text:"停车坐爱枫林晚，霜叶红于二月花。 作者是谁？",options:["杜牧","李白","王维","杨万里"],correct:0,difficulty:2},
+    {text:"胸有成竹 这个成语通常用来形容？",options:["做事有准备","竹子长得好","心情好","画画很棒"],correct:0,difficulty:2},
+    {text:"接天莲叶无穷碧 描写的是什么花？",options:["荷花","菊花","梅花","桃花"],correct:0,difficulty:2},
+    {text:"狐假虎威 中假是什么意思？",options:["真假","假装","借","放假"],correct:2,difficulty:2},
+    {text:"桃花潭水深千尺 用了什么修辞？",options:["比喻","拟人","夸张","排比"],correct:2,difficulty:2},
+    {text:"守株待兔 比喻什么？",options:["等待机会","不劳而获","耐心等待","勤劳致富"],correct:1,difficulty:2},
+    {text:"叶公好龙 比喻什么？",options:["喜欢龙","表面上喜欢实际害怕","龙很厉害","叶公很勇敢"],correct:1,difficulty:2},
+    {text:"掩耳盗铃 比喻什么？",options:["偷铃铛","自欺欺人","耳朵不好","铃铛很响"],correct:1,difficulty:2},
+    {text:"塞翁失马 的后半句是？",options:["焉知非福","因祸得福","失而复得","福祸相依"],correct:0,difficulty:2},
+    {text:"望梅止渴 和谁有关？",options:["刘备","孙权","曹操","诸葛亮"],correct:2,difficulty:2},
+    {text:"独坐幽篁里 的作者是？",options:["李白","杜甫","王维","孟浩然"],correct:2,difficulty:2},
+    {text:"遥知兄弟登高处 的下一句是？",options:["遍插茱萸少一人","每逢佳节倍思亲","独在异乡为异客","遍插茱萸多一人"],correct:0,difficulty:2},
+    {text:"飞流直下三千尺 用了什么修辞？",options:["比喻","拟人","夸张","对偶"],correct:2,difficulty:2},
+    {text:"朝辞白帝彩云间 的作者是？",options:["杜甫","李白","王维","白居易"],correct:1,difficulty:2},
+    {text:"横看成岭侧成峰 写的是哪座山？",options:["泰山","黄山","庐山","华山"],correct:2,difficulty:2},
+    {text:"刻舟求剑 比喻什么？",options:["剑很锋利","不懂变通","船很快","水很深"],correct:1,difficulty:2},
+    // === 挑战 (difficulty:3) 20题 ===
+    {text:"不识庐山真面目 的下一句是？",options:["只缘身在此山中","远近高低各不同","横看成岭侧成峰","飞流直下三千尺"],correct:0,difficulty:3},
+    {text:"海上生明月 的下一句是？",options:["天涯共此时","低头思故乡","举头望明月","月是故乡明"],correct:0,difficulty:3},
+    {text:"独在异乡为异客 说的是什么节日？",options:["春节","中秋节","重阳节","端午节"],correct:2,difficulty:3},
+    {text:"画龙点睛 比喻什么？",options:["画画技术好","说话做事关键处加上精辟语句","龙很厉害","眼睛很重要"],correct:1,difficulty:3},
+    {text:"南朝四百八十寺 的下一句是？",options:["多少楼台烟雨中","千里莺啼绿映红","水村山郭酒旗风","烟雨暗千家"],correct:0,difficulty:3},
+    {text:"纸上得来终觉浅 的下一句是？",options:["绝知此事要躬行","书到用时方恨少","学海无涯苦作舟","读万卷书行万里路"],correct:0,difficulty:3},
+    {text:"沉鱼落雁 中落雁形容的是谁？",options:["西施","王昭君","貂蝉","杨玉环"],correct:1,difficulty:3},
+    {text:"三顾茅庐 请的是谁？",options:["刘备","关羽","诸葛亮","张飞"],correct:2,difficulty:3},
+    {text:"完璧归赵 的故事和谁有关？",options:["廉颇","蔺相如","赵括","李牧"],correct:1,difficulty:3},
+    {text:"问渠那得清如许 的下一句是？",options:["为有源头活水来","映日荷花别样红","春风又绿江南岸","一片冰心在玉壶"],correct:0,difficulty:3},
+    {text:"但愿人长久 的下一句是？",options:["千里共婵娟","把酒问青天","不知天上宫阙","高处不胜寒"],correct:0,difficulty:3},
+    {text:"春风又绿江南岸 的下一句是？",options:["明月何时照我还","钟山只隔数重山","京口瓜洲一水间","春风又绿江南岸"],correct:0,difficulty:3},
+    {text:"粉身碎骨浑不怕 的下一句是？",options:["要留清白在人间","千锤万凿出深山","烈火焚烧若等闲","粉骨碎身浑不怕"],correct:0,difficulty:3},
+    {text:"生当作人杰 的下一句是？",options:["死亦为鬼雄","至今思项羽","不肯过江东","生当做人杰"],correct:0,difficulty:3},
+    {text:"人生自古谁无死 的下一句是？",options:["留取丹心照汗青","辛苦遭逢起一经","干戈寥落四周星","山河破碎风飘絮"],correct:0,difficulty:3},
+    {text:"卧薪尝胆 和谁有关？",options:["勾践","夫差","伍子胥","范蠡"],correct:0,difficulty:3},
+    {text:"负荆请罪 和谁有关？",options:["廉颇和蔺相如","刘邦和项羽","刘备和曹操","岳飞和秦桧"],correct:0,difficulty:3},
+    {text:"凿壁偷光 讲的是谁勤奋读书？",options:["匡衡","孙敬","苏秦","车胤"],correct:0,difficulty:3},
+    {text:"悬梁刺股 中刺股的是谁？",options:["孙敬","苏秦","匡衡","车胤"],correct:1,difficulty:3},
+    {text:"王师北定中原日 的作者是？",options:["陆游","辛弃疾","岳飞","文天祥"],correct:0,difficulty:3},
+    // === 新增: 二升三衔接 (difficulty:1) 10题 ===
+    {text:"小池 的作者是？",options:["杨万里","李白","杜甫","王维"],correct:0,difficulty:1},
+    {text:"春晓 中处处闻啼鸟的上一句是？",options:["春眠不觉晓","夜来风雨声","花落知多少","处处闻啼鸟"],correct:0,difficulty:1},
+    {text:"悯农 中粒粒皆辛苦的上一句是？",options:["锄禾日当午","汗滴禾下土","谁知盘中餐","春种一粒粟"],correct:2,difficulty:1},
+    {text:"望庐山瀑布 的作者是？",options:["杜甫","李白","王维","白居易"],correct:1,difficulty:1},
+    {text:"绝句（两个黄鹂）的作者是？",options:["李白","杜甫","王维","孟浩然"],correct:1,difficulty:1},
+    {text:"枫桥夜泊 写的是什么时候的景色？",options:["早晨","中午","傍晚","夜晚"],correct:3,difficulty:1},
+    {text:"敕勒川 中天苍苍，野茫茫的下一句是？",options:["风吹草低见牛羊","敕勒川","阴山下","天似穹庐"],correct:0,difficulty:1},
+    {text:"江雪 中独钓寒江雪的上一句是？",options:["千山鸟飞绝","万径人踪灭","孤舟蓑笠翁","寒江独钓雪"],correct:2,difficulty:1},
+    {text:"咏柳 的作者是？",options:["李白","杜甫","贺知章","王维"],correct:2,difficulty:1},
+    {text:"登鹳雀楼 中欲穷千里目的下一句是？",options:["黄河入海流","白日依山尽","更上一层楼","遥知兄弟登高处"],correct:2,difficulty:1},
+    // === 新增: 二升三衔接 (difficulty:2) 5题 ===
+    {text:"画龙点睛 比喻什么？",options:["画画技术好","说话做事在关键处加上精辟语句","龙很厉害","眼睛很重要"],correct:1,difficulty:2},
+    {text:"望梅止渴 和哪个历史人物有关？",options:["刘备","孙权","曹操","诸葛亮"],correct:2,difficulty:2},
+    {text:"江南可采莲，莲叶何田田 描写的是什么季节？",options:["春天","夏天","秋天","冬天"],correct:1,difficulty:2},
+    {text:"九月九日忆山东兄弟 中的九月九日是什么节日？",options:["春节","中秋节","重阳节","端午节"],correct:2,difficulty:2},
+    {text:"桃花潭水深千尺 用了什么修辞手法？",options:["比喻","拟人","夸张","排比"],correct:2,difficulty:2},
+    // === 新增: 二升三衔接 (difficulty:3) 5题 ===
+    {text:"不畏浮云遮望眼 的下一句是？",options:["自缘身在最高层","只缘身在此山中","一片冰心在玉壶","千里江陵一日还"],correct:0,difficulty:3},
+    {text:"春色满园关不住 的下一句是？",options:["一枝红杏出墙来","万紫千红总是春","春风又绿江南岸","映日荷花别样红"],correct:0,difficulty:3},
+    {text:"小娃撑小艇 的下一句是？",options:["偷采白莲回","不解藏踪迹","浮萍一道开","莲叶何田田"],correct:0,difficulty:3},
+    {text:"四海无闲田 的下一句是？",options:["农夫犹饿死","春种一粒粟","秋收万颗子","粒粒皆辛苦"],correct:0,difficulty:3},
+    {text:"天街小雨润如酥 的下一句是？",options:["草色遥看近却无","最是一年春好处","绝胜烟柳满皇都","春江水暖鸭先知"],correct:0,difficulty:3}
+];
+
+var ENGLISH_QUESTIONS = [
+    // === 入门 (difficulty:1) 20题 ===
+    {text:"苹果的英文是？",options:["Apple","Banana","Orange","Grape"],correct:0,difficulty:1},
+    {text:"猫 的英文单词是？",options:["Dog","Cat","Bird","Fish"],correct:1,difficulty:1},
+    {text:"你好 的英文是？",options:["Bye","Good","Hello","Hiya"],correct:2,difficulty:1},
+    {text:"红色 —— Red，蓝色 —— ?",options:["Blue","Green","Yellow","Black"],correct:0,difficulty:1},
+    {text:"爸爸 的英文是？",options:["Mother","Father","Brother","Sister"],correct:1,difficulty:1},
+    {text:"早上好 英文是？",options:["Good night","Good morning","Good afternoon","Good evening"],correct:1,difficulty:1},
+    {text:"狗 的英文是？",options:["Cat","Dog","Pig","Bird"],correct:1,difficulty:1},
+    {text:"数字 10 的英文是？",options:["Eight","Nine","Ten","Eleven"],correct:2,difficulty:1},
+    {text:"眼睛 的英文是？",options:["ear","eye","nose","mouth"],correct:1,difficulty:1},
+    {text:"书 的英文是？",options:["pen","book","bag","desk"],correct:1,difficulty:1},
+    {text:"妈妈 的英文是？",options:["Father","Mother","Sister","Brother"],correct:1,difficulty:1},
+    {text:"绿色 —— Green，黄色 —— ?",options:["White","Black","Yellow","Pink"],correct:2,difficulty:1},
+    {text:"水 的英文是？",options:["fire","water","air","earth"],correct:1,difficulty:1},
+    {text:"太阳 的英文是？",options:["moon","star","sun","sky"],correct:2,difficulty:1},
+    {text:"再见 的英文是？",options:["Hello","Hi","Bye","OK"],correct:2,difficulty:1},
+    {text:"数字 3 的英文是？",options:["Two","Three","Four","Five"],correct:1,difficulty:1},
+    {text:"鱼 的英文是？",options:["bird","fish","frog","duck"],correct:1,difficulty:1},
+    {text:"手 的英文是？",options:["foot","hand","head","arm"],correct:1,difficulty:1},
+    {text:"椅子 的英文是？",options:["table","chair","door","bed"],correct:1,difficulty:1},
+    {text:"大的 英文是？",options:["small","big","tall","long"],correct:1,difficulty:1},
+    // === 进阶 (difficulty:2) 20题 ===
+    {text:"I like apples. 意思是？",options:["我喜欢苹果","我喜欢香蕉","我讨厌苹果","苹果好吃"],correct:0,difficulty:2},
+    {text:"Thank you 的意思是？",options:["对不起","谢谢你","你好","再见"],correct:1,difficulty:2},
+    {text:"I am a student. 意思是？",options:["我是老师","我是学生","我是医生","我是男孩"],correct:1,difficulty:2},
+    {text:"school 是什么意思？",options:["医院","学校","商店","公园"],correct:1,difficulty:2},
+    {text:"happy 的反义词是？",options:["glad","sad","angry","tired"],correct:1,difficulty:2},
+    {text:"This is my friend. 意思是？",options:["这是我的家人","这是我的朋友","这是我的老师","这是我的同学"],correct:1,difficulty:2},
+    {text:"How are you? 怎么回答？",options:["I'm fine, thank you.","I'm ten.","I'm Tom.","I'm a boy."],correct:0,difficulty:2},
+    {text:"cat 的复数形式是？",options:["cats","cates","cat's","caties"],correct:0,difficulty:2},
+    {text:"book 是什么意思？",options:["钢笔","书","桌子","椅子"],correct:1,difficulty:2},
+    {text:"I have a dog. 意思是？",options:["我有一只猫","我有一只狗","我喜欢狗","我看见一只狗"],correct:1,difficulty:2},
+    {text:"She is beautiful. 意思是？",options:["他很帅","她很漂亮","他很高","她很聪明"],correct:1,difficulty:2},
+    {text:"We are friends. 意思是？",options:["我们是家人","我们是同学","我们是朋友","我们是兄弟"],correct:2,difficulty:2},
+    {text:"open 的反义词是？",options:["close","read","write","run"],correct:0,difficulty:2},
+    {text:"tall 的反义词是？",options:["big","short","long","small"],correct:1,difficulty:2},
+    {text:"Can I have some water? 意思是？",options:["我能喝点水吗","水在哪里","这是什么水","水很好喝"],correct:0,difficulty:2},
+    {text:"It's raining. 意思是？",options:["天晴了","下雨了","刮风了","下雪了"],correct:1,difficulty:2},
+    {text:"Monday 是星期几？",options:["星期日","星期一","星期二","星期三"],correct:1,difficulty:2},
+    {text:"January 是几月？",options:["一月","二月","三月","四月"],correct:0,difficulty:2},
+    {text:"breakfast 是什么意思？",options:["午餐","晚餐","早餐","零食"],correct:2,difficulty:2},
+    {text:"teacher 是什么意思？",options:["学生","医生","老师","工人"],correct:2,difficulty:2},
+    // === 挑战 (difficulty:3) 17题 ===
+    {text:"What color is the sky? 答案是？",options:["It's blue","It's red","It's green","It's yellow"],correct:0,difficulty:3},
+    {text:"How many days are there in a week? 答案是？",options:["Five","Six","Seven","Eight"],correct:2,difficulty:3},
+    {text:"The sun rises in the ____.",options:["west","east","south","north"],correct:1,difficulty:3},
+    {text:"There are ____ months in a year.",options:["ten","eleven","twelve","thirteen"],correct:2,difficulty:3},
+    {text:"Please open your ____. 上课时老师可能说什么？",options:["door","window","book","bag"],correct:2,difficulty:3},
+    {text:"I have two ____. 填入正确的词？",options:["foot","feet","foots","feets"],correct:1,difficulty:3},
+    {text:"My favorite subject is ____. 如果喜欢数学？",options:["English","Math","Chinese","Music"],correct:1,difficulty:3},
+    {text:"What's the weather like? 意思是？",options:["今天星期几","天气怎么样","你叫什么名字","你几岁了"],correct:1,difficulty:3},
+    {text:"He is reading a book. 意思是？",options:["他在写书","他在读书","他在买书","他在找书"],correct:1,difficulty:3},
+    {text:"They are playing football. 意思是？",options:["他们在打篮球","他们在踢足球","他们在跑步","他们在游泳"],correct:1,difficulty:3},
+    {text:"What time is it? 意思是？",options:["今天星期几","几点了","你在哪","你叫什么"],correct:1,difficulty:3},
+    {text:"I go to school ____ Monday.",options:["in","on","at","to"],correct:1,difficulty:3},
+    {text:"There ____ a cat under the table.",options:["is","are","am","be"],correct:0,difficulty:3},
+    {text:"She can ____ very well. 如果她会唱歌？",options:["sing","sings","singing","sang"],correct:0,difficulty:3},
+    {text:"I want to be a ____ when I grow up. 如果想当医生？",options:["teacher","doctor","driver","cook"],correct:1,difficulty:3},
+    {text:"The elephant is very ____.",options:["small","big","thin","short"],correct:1,difficulty:3},
+    {text:"We have lunch at ____. 中午是？",options:["7:00","12:00","6:00","9:00"],correct:1,difficulty:3},
+    // === 新增: 二升三衔接 (difficulty:1) 10题 ===
+    {text:"老师 的英文是？",options:["student","teacher","doctor","driver"],correct:1,difficulty:1},
+    {text:"书包 的英文是？",options:["book","pen","bag","desk"],correct:2,difficulty:1},
+    {text:"数字 5 的英文是？",options:["Four","Five","Six","Seven"],correct:1,difficulty:1},
+    {text:"耳朵 的英文是？",options:["eye","ear","nose","mouth"],correct:1,difficulty:1},
+    {text:"猫 的英文是？",options:["dog","cat","bird","fish"],correct:1,difficulty:1},
+    {text:"一 的英文是？",options:["Two","Three","One","Four"],correct:2,difficulty:1},
+    {text:"牛奶 的英文是？",options:["water","juice","milk","tea"],correct:2,difficulty:1},
+    {text:"高兴的 英文是？",options:["sad","happy","angry","tired"],correct:1,difficulty:1},
+    {text:"门 的英文是？",options:["window","door","wall","floor"],correct:1,difficulty:1},
+    {text:"跑 的英文是？",options:["walk","run","jump","swim"],correct:1,difficulty:1},
+    // === 新增: 二升三衔接 (difficulty:2) 5题 ===
+    {text:"I have a book. 意思是？",options:["我有一本书","我有一支笔","我有一个书包","我有一把尺"],correct:0,difficulty:2},
+    {text:"She is my mother. 意思是？",options:["她是我姐姐","她是我妈妈","她是我老师","她是我同学"],correct:1,difficulty:2},
+    {text:"big 的反义词是？",options:["tall","long","small","short"],correct:2,difficulty:2},
+    {text:"What's your name? 意思是？",options:["你几岁了","你叫什么名字","你好吗","你在哪里"],correct:1,difficulty:2},
+    {text:"I go to school by bus. 意思是？",options:["我走路去学校","我坐公交车去学校","我骑车去学校","我坐地铁去学校"],correct:1,difficulty:2},
+    // === 新增: 二升三衔接 (difficulty:3) 5题 ===
+    {text:"There are ____ seasons in a year.",options:["three","four","five","six"],correct:1,difficulty:3},
+    {text:"My mother is a ____. She works in a hospital.",options:["teacher","nurse","doctor","cook"],correct:2,difficulty:3},
+    {text:"I usually ____ breakfast at 7:00.",options:["have","has","having","had"],correct:0,difficulty:3},
+    {text:"The cat is ____ the table. 在桌子下面？",options:["on","in","under","behind"],correct:2,difficulty:3},
+    {text:"Can you ____ me your pencil?",options:["give","gives","giving","gave"],correct:0,difficulty:3}
+];
+
+// ==================== 成就 ====================
+var ACHIEVEMENTS_DEF = [
+    {id:"first_day",name:"初学者",icon:"🌟",desc:"完成第一天挑战"},
+    {id:"streak_3",name:"坚持者",icon:"🔥",desc:"连续打卡3天"},
+    {id:"streak_7",name:"一周达人",icon:"💪",desc:"连续打卡7天"},
+    {id:"streak_30",name:"月度冠军",icon:"👑",desc:"连续打卡30天"},
+    {id:"stars_10",name:"小星星",icon:"✨",desc:"累计获得10颗星星"},
+    {id:"stars_30",name:"学霸",icon:"📚",desc:"累计获得30颗星星"},
+    {id:"perfect_3",name:"满分王",icon:"💯",desc:"连续3天全对"},
+    {id:"all_master",name:"全能王",icon:"🏆",desc:"三科正确率都超80%"}
+];
+
+// ==================== 工具函数 ====================
+function seededRandom(seed, index) {
+    var x = Math.sin(seed * 10000 + index) * 10000;
+    return x - Math.floor(x);
+}
+
+function getQuestionsBySeed(dayIndex, bank, count, diff) {
+    dbg('getQuestionsBySeed: day=' + dayIndex + ', bank=' + bank.length + ', count=' + count + ', diff=' + diff);
+    var filtered = [];
+    for (var i = 0; i < bank.length; i++) {
+        if (bank[i].difficulty === diff) filtered.push(bank[i]);
+    }
+    dbg('  过滤后: ' + filtered.length + ' 题');
+    if (filtered.length === 0) { filtered = bank; dbg('  ⚠️ 过滤为空，使用全部'); }
+    if (count > filtered.length) count = filtered.length;
+    var indices = [];
+    for (var j = 0; j < filtered.length; j++) indices.push(j);
+    indices.sort(function(a, b) {
+        return seededRandom(dayIndex, a) - seededRandom(dayIndex, b);
+    });
+    var result = [];
+    for (var k = 0; k < count; k++) result.push(filtered[indices[k]]);
+    return result;
+}
+
+function getTodaysQuestions(dayOffset, difficulty) {
+    dbg('getTodaysQuestions: dayOffset=' + dayOffset + ', difficulty=' + difficulty);
+    var all = [];
+    var ml = getQuestionsBySeed(dayOffset, MATH_QUESTIONS, 3, difficulty);
+    dbg('  数学选了 ' + ml.length + ' 题');
+    var cl = getQuestionsBySeed(dayOffset + 1000, CHINESE_QUESTIONS, 3, difficulty);
+    dbg('  语文选了 ' + cl.length + ' 题');
+    var el = getQuestionsBySeed(dayOffset + 2000, ENGLISH_QUESTIONS, 2, difficulty);
+    dbg('  英语选了 ' + el.length + ' 题');
+    for (var i = 0; i < ml.length; i++) all.push({text:ml[i].text,options:ml[i].options,correct:ml[i].correct,difficulty:ml[i].difficulty,subject:"math",subjectName:"🔢 数学"});
+    for (var j = 0; j < cl.length; j++) all.push({text:cl[j].text,options:cl[j].options,correct:cl[j].correct,difficulty:cl[j].difficulty,subject:"chinese",subjectName:"📖 语文"});
+    for (var k = 0; k < el.length; k++) all.push({text:el[k].text,options:el[k].options,correct:el[k].correct,difficulty:el[k].difficulty,subject:"english",subjectName:"🇬🇧 英语"});
+    all.sort(function(a, b) {
+        return seededRandom(dayOffset + 3000, a.text.length) - seededRandom(dayOffset + 3000, b.text.length);
+    });
+    return all;
+}
+
+// ==================== 存储 ====================
+var STORAGE_KEY = "SummerHeroData2";
+var DEFAULT_DATA = {
+    startDate: new Date().toISOString().slice(0, 10),
+    completedDays: [],
+    wrongAnswers: [],
+    currentDifficulty: 1,
+    unlockedDifficulty: 1,
+    stats: {totalAnswered:0,totalCorrect:0,mathCorrect:0,mathTotal:0,chineseCorrect:0,chineseTotal:0,englishCorrect:0,englishTotal:0,bestStreak:0,currentStreak:0,perfectDays:0,perfectStreak:0,hardSolved:0},
+    achievements: [],
+    settings: {soundEnabled: true}
+};
+
+function loadData() {
+    try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        var data = JSON.parse(raw);
+        if (!data.stats) data.stats = JSON.parse(JSON.stringify(DEFAULT_DATA.stats));
+        if (!data.wrongAnswers) data.wrongAnswers = [];
+        if (!data.currentDifficulty) data.currentDifficulty = 1;
+        if (!data.unlockedDifficulty) data.unlockedDifficulty = 1;
+        if (!data.achievements) data.achievements = [];
+        if (!data.settings) data.settings = {soundEnabled: true};
+        return data;
+    } catch(e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    }
+}
+
+function saveData(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch(e) {}
+}
+
+var appData = loadData();
+
+// ==================== 音效 ====================
+var audioCtx = null;
+function playTone(freq, dur, vol) {
+    if (!appData.settings.soundEnabled) return;
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol || 0.2, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime);
+        osc.stop(audioCtx.currentTime + dur);
+    } catch(e) {}
+}
+function playCorrect() { playTone(523,0.15); setTimeout(function(){playTone(659,0.15)},100); setTimeout(function(){playTone(784,0.3)},200); }
+function playWrong() { playTone(330,0.2,0.15); setTimeout(function(){playTone(262,0.3,0.15)},150); }
+function playSelect() { playTone(440,0.08,0.1); }
+function playStar() { [523,659,784,1047].forEach(function(n,i){setTimeout(function(){playTone(n,0.2)},i*100)}); }
+
+// ==================== 纸屑 ====================
+function showConfetti() {
+    var c = document.createElement('div'); c.className='confetti-container';
+    var colors = ['#ff6b35','#f7c948','#2ecc71','#3498db','#e74c3c','#9b59b6'];
+    for (var i = 0; i < 80; i++) {
+        var p = document.createElement('div'); p.className='confetti';
+        p.style.left = Math.random()*100+'%';
+        p.style.background = colors[Math.floor(Math.random()*colors.length)];
+        p.style.animationDelay = Math.random()*2+'s';
+        p.style.animationDuration = (2+Math.random()*2)+'s';
+        p.style.width = (6+Math.random()*8)+'px';
+        p.style.height = (6+Math.random()*8)+'px';
+        p.style.borderRadius = Math.random()>0.5?'50%':'0';
+        c.appendChild(p);
+    }
+    document.body.appendChild(c);
+    setTimeout(function(){ c.remove(); }, 4000);
+}
+
+// ==================== 核心逻辑 ====================
+function getCurrentDayIndex() {
+    var start = new Date(appData.startDate); start.setHours(0,0,0,0);
+    var today = new Date(); today.setHours(0,0,0,0);
+    var diff = Math.floor((today - start) / 86400000);
+    return diff >= 0 ? diff : 0;
+}
+
+function isTodayCompleted() { return appData.completedDays.indexOf(getCurrentDayIndex()) >= 0; }
+
+function markTodayComplete() {
+    var idx = getCurrentDayIndex();
+    if (appData.completedDays.indexOf(idx) < 0) { appData.completedDays.push(idx); saveData(appData); return true; }
+    return false;
+}
+
+function calcStreak() {
+    var idx = getCurrentDayIndex(), s = 0;
+    for (var i = idx; i >= 0; i--) { if (appData.completedDays.indexOf(i) >= 0) s++; else break; }
+    return s;
+}
+
+function updateStats(questions, answers, diff) {
+    var st = appData.stats;
+    st.totalAnswered += questions.length;
+    for (var i = 0; i < questions.length; i++) {
+        var ok = answers[i] === questions[i].correct;
+        if (ok) st.totalCorrect++;
+        if (questions[i].subject === 'math') { st.mathTotal++; if (ok) st.mathCorrect++; }
+        else if (questions[i].subject === 'chinese') { st.chineseTotal++; if (ok) st.chineseCorrect++; }
+        else if (questions[i].subject === 'english') { st.englishTotal++; if (ok) st.englishCorrect++; }
+        if (diff === 3 && ok) st.hardSolved++;
+    }
+    var streak = calcStreak();
+    st.currentStreak = streak;
+    if (streak > st.bestStreak) st.bestStreak = streak;
+    var allOk = true;
+    for (var j = 0; j < questions.length; j++) { if (answers[j] !== questions[j].correct) { allOk = false; break; } }
+    if (allOk) { st.perfectDays++; st.perfectStreak++; } else { st.perfectStreak = 0; }
+    saveData(appData);
+}
+
+function addWrong(q, ans) {
+    var id = q.subject + '_' + q.text.substring(0, 20);
+    var found = null;
+    for (var i = 0; i < appData.wrongAnswers.length; i++) { if (appData.wrongAnswers[i].id === id) { found = appData.wrongAnswers[i]; break; } }
+    if (found) { found.wrongCount++; found.userAnswer = ans; found.mastered = false; }
+    else { appData.wrongAnswers.push({id:id,subject:q.subject,subjectName:q.subjectName,text:q.text,options:q.options,correct:q.correct,userAnswer:ans,wrongCount:1,mastered:false}); }
+    saveData(appData);
+}
+
+function checkAchievements() {
+    var st = appData.stats;
+    var mr = st.mathTotal > 0 ? Math.round(st.mathCorrect/st.mathTotal*100) : 0;
+    var cr = st.chineseTotal > 0 ? Math.round(st.chineseCorrect/st.chineseTotal*100) : 0;
+    var er = st.englishTotal > 0 ? Math.round(st.englishCorrect/st.englishTotal*100) : 0;
+    var checks = {
+        first_day: appData.completedDays.length >= 1,
+        streak_3: st.currentStreak >= 3,
+        streak_7: st.currentStreak >= 7,
+        streak_30: st.currentStreak >= 30,
+        stars_10: appData.completedDays.length >= 10,
+        stars_30: appData.completedDays.length >= 30,
+        perfect_3: st.perfectStreak >= 3,
+        all_master: mr >= 80 && cr >= 80 && er >= 80 && st.totalAnswered >= 30
+    };
+    var changed = false;
+    for (var key in checks) {
+        if (checks[key] && appData.achievements.indexOf(key) < 0) { appData.achievements.push(key); changed = true; }
+    }
+    if (st.currentStreak >= 3 && appData.unlockedDifficulty < 2) { appData.unlockedDifficulty = 2; changed = true; document.getElementById('globalMsg').innerHTML = '🎉 解锁进阶难度！⭐⭐'; }
+    if (st.currentStreak >= 7 && appData.unlockedDifficulty < 3) { appData.unlockedDifficulty = 3; changed = true; document.getElementById('globalMsg').innerHTML = '🎉 解锁挑战难度！⭐⭐⭐'; }
+    if (changed) saveData(appData);
+}
+
+// ==================== UI 变量 ====================
+var currentQuestions = [];
+var userAnswers = [];
+var currentWrongFilter = 'all';
+
+// ==================== 渲染题目 ====================
+function renderQuestions() {
+    var container = document.getElementById('questionsContainer');
+    if (!container) { dbg('❌ 找不到 questionsContainer 元素!'); return; }
+    var dayIdx = getCurrentDayIndex();
+    var diff = appData.currentDifficulty;
+    dbg('渲染题目: dayIdx=' + dayIdx + ', difficulty=' + diff);
+    currentQuestions = getTodaysQuestions(dayIdx, diff);
+    dbg('生成题目数量: ' + currentQuestions.length);
+    for (var _d=0; _d < currentQuestions.length; _d++) {
+        dbg('  题' + (_d+1) + ': [' + currentQuestions[_d].subject + '] ' + currentQuestions[_d].text.substring(0,30) + '...');
+    }
+    userAnswers = [];
+    for (var i = 0; i < currentQuestions.length; i++) userAnswers.push(-1);
+    var html = '';
+    for (var idx = 0; idx < currentQuestions.length; idx++) {
+        var q = currentQuestions[idx];
+        var dl = ['', '入门', '进阶', '挑战'][q.difficulty] || '';
+        var dc = ['', 'easy', 'medium', 'hard'][q.difficulty] || '';
+        var optHtml = '';
+        for (var oi = 0; oi < q.options.length; oi++) {
+            optHtml += '<label style="flex:1"><input type="radio" name="q'+idx+'" value="'+oi+'" data-qi="'+idx+'" data-oi="'+oi+'"><span class="opt-label">'+q.options[oi]+'</span></label>';
+        }
+        html += '<div class="question-card" id="card-'+idx+'"><div class="question-text"><span class="subject-icon">'+q.subjectName+'</span><span class="difficulty-tag '+dc+'">'+dl+'</span>'+q.text+'</div><div class="options">'+optHtml+'</div><div class="question-feedback" id="fb-'+idx+'"></div></div>';
+    }
+    container.innerHTML = html;
+    if (html === '') {
+        container.innerHTML = '<div style="text-align:center;padding:40px;color:#e74c3c;font-size:1.2rem;">⚠️ 题目加载失败，请点击右上角 🐛调试 按钮查看原因</div>';
+        dbg('❌ html为空！currentQuestions.length=' + currentQuestions.length);
+    }
+    // 绑定 radio 事件
+    var radios = container.querySelectorAll('input[type="radio"]');
+    for (var r = 0; r < radios.length; r++) {
+        radios[r].addEventListener('change', function(e) {
+            var qi = parseInt(e.target.getAttribute('data-qi'));
+            var oi = parseInt(e.target.getAttribute('data-oi'));
+            if (!isNaN(qi)) { userAnswers[qi] = oi; document.getElementById('fb-'+qi).innerHTML = ''; playSelect(); }
+        });
+    }
+}
+
+function checkAllCorrect() {
+    for (var i = 0; i < userAnswers.length; i++) { if (userAnswers[i] < 0) return {allSelected:false,correctAll:false}; }
+    var allOk = true;
+    for (var j = 0; j < currentQuestions.length; j++) {
+        var card = document.getElementById('card-'+j);
+        var fb = document.getElementById('fb-'+j);
+        if (userAnswers[j] !== currentQuestions[j].correct) {
+            fb.innerHTML = '❌ 这个答案不正确，再试试看！';
+            card.className = 'question-card wrong';
+            addWrong(currentQuestions[j], userAnswers[j]);
+            allOk = false;
+            playWrong();
+        } else {
+            fb.innerHTML = '✅ 正确！';
+            card.className = 'question-card correct';
+        }
+    }
+    return {allSelected:true, correctAll:allOk};
+}
+
+function onSubmit() {
+    if (isTodayCompleted()) { document.getElementById('globalMsg').innerHTML = '🌟 今天已经完成挑战并获得星星啦！明天再来吧 🌟'; return; }
+    var result = checkAllCorrect();
+    if (!result.allSelected) { document.getElementById('globalMsg').innerHTML = '🐣 请回答完所有题目再提交哟！'; return; }
+    if (result.correctAll) {
+        if (markTodayComplete()) {
+            updateStats(currentQuestions, userAnswers, appData.currentDifficulty);
+            showConfetti(); playStar();
+            var starSpan = document.getElementById('totalStars');
+            if (starSpan) { starSpan.className = 'star-count star-animation'; setTimeout(function(){ starSpan.className = 'star-count'; }, 500); }
+            var streak = calcStreak();
+            if (streak > 1) { var combo = document.createElement('div'); combo.className='combo-display'; combo.textContent=streak+'连击！'; document.body.appendChild(combo); setTimeout(function(){combo.remove()},1000); }
+            checkAchievements();
+            renderAll();
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('globalMsg').innerHTML = '✨ 今日任务完成！明天会有新题目，继续加油 ✨';
+        }
+    } else {
+        document.getElementById('globalMsg').innerHTML = '📚 还有题目答错了，看看红色提示，再试试看！';
+    }
+}
+
+// ==================== 渲染日历 ====================
+function renderCalendar() {
+    var grid = document.getElementById('daysGrid');
+    if (!grid) return;
+    var idx = getCurrentDayIndex();
+    document.getElementById('dayInfo').innerHTML = '暑假 第'+(idx+1)+'天';
+    document.getElementById('totalStars').innerHTML = appData.completedDays.length;
+    document.getElementById('streakInfo').innerHTML = '🔥 连续 '+calcStreak()+' 天';
+    var html = '';
+    var maxDay = 59; // 暑假60天
+    for (var i = 0; i <= maxDay; i++) {
+        var done = appData.completedDays.indexOf(i) >= 0;
+        var cur = i === idx;
+        var fut = i > idx;
+        var cls = 'day-badge';
+        if (done) cls += ' completed';
+        if (cur) cls += ' today';
+        if (fut) cls += ' future';
+        html += '<div class="'+cls+'">'+(done?'⭐':'☆')+'<br>'+(i+1)+'</div>';
+    }
+    grid.innerHTML = html;
+}
+
+function renderDiffSelector() {
+    var btns = document.querySelectorAll('.diff-btn');
+    for (var i = 0; i < btns.length; i++) {
+        var level = parseInt(btns[i].getAttribute('data-level'));
+        btns[i].className = 'diff-btn' + (level === appData.currentDifficulty ? ' active' : '') + (level > appData.unlockedDifficulty ? ' locked' : '');
+    }
+}
+
+function setSubmitState() {
+    var btn = document.getElementById('submitBtn');
+    if (!btn) return;
+    if (isTodayCompleted()) { btn.disabled = true; document.getElementById('globalMsg').innerHTML = '🎖️ 今日已完成！明天会有新题目，好好休息吧 🎖️'; }
+    else { btn.disabled = false; }
+}
+
+function renderAll() {
+    dbg('--- renderAll 开始 ---');
+    renderQuestions();
+    var qLen = (document.getElementById('questionsContainer')||{innerHTML:''}).innerHTML.length;
+    dbg('题目容器HTML长度: ' + qLen);
+    renderCalendar();
+    renderDiffSelector();
+    setSubmitState();
+    dbg('--- renderAll 完成 ---');
+}
+
+// ==================== 错题本 ====================
+function renderWrongBook() {
+    var content = document.getElementById('wrongBookContent');
+    var wrongs = [];
+    for (var i = 0; i < appData.wrongAnswers.length; i++) {
+        var w = appData.wrongAnswers[i];
+        if (w.mastered) continue;
+        if (currentWrongFilter !== 'all' && w.subject !== currentWrongFilter) continue;
+        wrongs.push(w);
+    }
+    if (wrongs.length === 0) { content.innerHTML = '<div class="empty-msg">🎉 太棒了！没有错题！</div>'; return; }
+    var html = '';
+    for (var j = 0; j < wrongs.length; j++) {
+        var w2 = wrongs[j];
+        html += '<div class="wrong-item"><div class="wrong-item-header"><span>'+w2.subjectName+'</span><span class="wrong-count">答错 '+w2.wrongCount+' 次</span></div><div><strong>'+w2.text+'</strong></div><div style="margin-top:8px;color:#27ae60">正确答案：'+w2.options[w2.correct]+'</div><div style="color:#e74c3c">你的答案：'+w2.options[w2.userAnswer]+'</div><button class="wrong-btn" data-wid="'+w2.id+'">✓ 已掌握</button></div>';
+    }
+    content.innerHTML = html;
+    var btns = content.querySelectorAll('.wrong-btn');
+    for (var k = 0; k < btns.length; k++) {
+        btns[k].addEventListener('click', function(e) {
+            var wid = e.target.getAttribute('data-wid');
+            for (var m = 0; m < appData.wrongAnswers.length; m++) {
+                if (appData.wrongAnswers[m].id === wid) { appData.wrongAnswers[m].mastered = true; break; }
+            }
+            saveData(appData);
+            renderWrongBook();
+            checkAchievements();
+        });
+    }
+}
+
+// ==================== 统计面板 ====================
+function renderStats() {
+    var st = appData.stats;
+    var mr = st.mathTotal > 0 ? Math.round(st.mathCorrect/st.mathTotal*100) : 0;
+    var cr = st.chineseTotal > 0 ? Math.round(st.chineseCorrect/st.chineseTotal*100) : 0;
+    var er = st.englishTotal > 0 ? Math.round(st.englishCorrect/st.englishTotal*100) : 0;
+    var tr = st.totalAnswered > 0 ? Math.round(st.totalCorrect/st.totalAnswered*100) : 0;
+    document.getElementById('statsContent').innerHTML = '<div class="stats-grid"><div class="stat-card"><div class="stat-value">'+appData.completedDays.length+'</div><div class="stat-label">累计星星</div></div><div class="stat-card"><div class="stat-value">'+st.currentStreak+'</div><div class="stat-label">连续打卡</div></div><div class="stat-card"><div class="stat-value">'+st.bestStreak+'</div><div class="stat-label">最佳连续</div></div><div class="stat-card"><div class="stat-value">'+st.totalAnswered+'</div><div class="stat-label">总答题数</div></div><div class="stat-card"><div class="stat-value">'+tr+'%</div><div class="stat-label">总正确率</div></div><div class="stat-card"><div class="stat-value">'+st.perfectDays+'</div><div class="stat-label">满分天数</div></div></div><h3>📊 各科正确率</h3><div class="subject-stat-item"><span class="subject-stat-label">🔢 数学</span><div class="progress-bar"><div class="progress-fill math" style="width:'+mr+'%">'+mr+'%</div></div></div><div class="subject-stat-item"><span class="subject-stat-label">📖 语文</span><div class="progress-bar"><div class="progress-fill chinese" style="width:'+cr+'%">'+cr+'%</div></div></div><div class="subject-stat-item"><span class="subject-stat-label">🇬🇧 英语</span><div class="progress-bar"><div class="progress-fill english" style="width:'+er+'%">'+er+'%</div></div></div>';
+}
+
+// ==================== 成就面板 ====================
+function renderAchievements() {
+    var html = '<div class="achievements-grid">';
+    for (var i = 0; i < ACHIEVEMENTS_DEF.length; i++) {
+        var a = ACHIEVEMENTS_DEF[i];
+        var unlocked = appData.achievements.indexOf(a.id) >= 0;
+        html += '<div class="achievement-card '+(unlocked?'unlocked':'locked')+'"><div class="achievement-icon">'+a.icon+'</div><div class="achievement-name">'+a.name+'</div><div class="achievement-desc">'+a.desc+'</div></div>';
+    }
+    html += '</div>';
+    document.getElementById('achievementsContent').innerHTML = html;
+}
+
+// ==================== 弹窗 ====================
+function openModal(id) { document.getElementById(id).className = 'modal-overlay active'; }
+function closeModal(id) { document.getElementById(id).className = 'modal-overlay'; }
+
+// ==================== 导入导出 ====================
+function exportData() {
+    var blob = new Blob([JSON.stringify(appData, null, 2)], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = '暑假英雄_备份_'+new Date().toISOString().slice(0,10)+'.json';
+    a.click(); URL.revokeObjectURL(a.href);
+    document.getElementById('globalMsg').innerHTML = '💾 数据已导出！';
+}
+
+function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            var data = JSON.parse(e.target.result);
+            if (data.startDate && data.completedDays) { appData = data; saveData(appData); renderAll(); document.getElementById('globalMsg').innerHTML = '📂 数据导入成功！'; }
+            else { alert('无效的备份文件！'); }
+        } catch(err) { alert('文件格式错误！'); }
+    };
+    reader.readAsText(file);
+}
+
+// ==================== 重置 ====================
+function resetSummer() {
+    if (!confirm("重置暑假会清空所有星星记录，暑假第一天将设为今天。确定吗？")) return;
+    appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    appData.startDate = new Date().toISOString().slice(0, 10);
+    saveData(appData);
+    renderAll();
+    document.getElementById('globalMsg').innerHTML = "🎉 暑假已重置！从今天开始重新打卡吧 🎉";
+}
+
+// ==================== 初始化 ====================
+document.addEventListener('DOMContentLoaded', function() {
+    dbg('页面加载完成');
+    dbg('题库: 数学=' + MATH_QUESTIONS.length + ' 语文=' + CHINESE_QUESTIONS.length + ' 英语=' + ENGLISH_QUESTIONS.length);
+    dbg('存储数据: startDate=' + appData.startDate + ', diff=' + appData.currentDifficulty + ', unlocked=' + appData.unlockedDifficulty);
+    dbg('已完成天数: ' + JSON.stringify(appData.completedDays));
+    // 星星点击5次打开调试
+    var starEl = document.getElementById('totalStars');
+    if (starEl) starEl.addEventListener('click', function() {
+        _starClicks++; clearTimeout(_starTimer);
+        _starTimer = setTimeout(function(){ _starClicks=0; }, 2000);
+        if (_starClicks >= 5) { showDebug(); _starClicks=0; }
+    });
+    renderAll();
+    document.getElementById('submitBtn').addEventListener('click', onSubmit);
+    document.getElementById('resetBtn').addEventListener('click', resetSummer);
+    document.getElementById('wrongBookBtn').addEventListener('click', function() { renderWrongBook(); openModal('wrongBookModal'); });
+    document.getElementById('statsBtn').addEventListener('click', function() { renderStats(); openModal('statsModal'); });
+    document.getElementById('achievementsBtn').addEventListener('click', function() { renderAchievements(); openModal('achievementsModal'); });
+    document.getElementById('closeWrongModal').addEventListener('click', function() { closeModal('wrongBookModal'); });
+    document.getElementById('closeStatsModal').addEventListener('click', function() { closeModal('statsModal'); });
+    document.getElementById('closeAchievementsModal').addEventListener('click', function() { closeModal('achievementsModal'); });
+    document.getElementById('exportBtn').addEventListener('click', exportData);
+    document.getElementById('importBtn').addEventListener('click', function() { document.getElementById('importFile').click(); });
+    document.getElementById('importFile').addEventListener('change', function(e) { if(e.target.files.length>0){importData(e.target.files[0]);e.target.value='';} });
+    var soundBtn = document.getElementById('soundBtn');
+    soundBtn.addEventListener('click', function() { appData.settings.soundEnabled=!appData.settings.soundEnabled; saveData(appData); soundBtn.className='action-btn sound-toggle'+(appData.settings.soundEnabled?' on':''); soundBtn.textContent=appData.settings.soundEnabled?'🔊 音效':'🔇 静音'; });
+    var diffBtns = document.querySelectorAll('.diff-btn');
+    for (var i = 0; i < diffBtns.length; i++) {
+        diffBtns[i].addEventListener('click', function(e) {
+            var level = parseInt(e.target.getAttribute('data-level'));
+            if (level <= appData.unlockedDifficulty) { appData.currentDifficulty = level; saveData(appData); renderAll(); }
+            else { document.getElementById('globalMsg').innerHTML = '🔒 这个难度还没解锁，继续加油！'; }
+        });
+    }
+    var filterBtns = document.querySelectorAll('.filter-btn');
+    for (var j = 0; j < filterBtns.length; j++) {
+        filterBtns[j].addEventListener('click', function(e) {
+            for (var k = 0; k < filterBtns.length; k++) filterBtns[k].className='filter-btn';
+            e.target.className='filter-btn active';
+            currentWrongFilter = e.target.getAttribute('data-filter');
+            renderWrongBook();
+        });
+    }
+    var modals = document.querySelectorAll('.modal-overlay');
+    for (var m = 0; m < modals.length; m++) {
+        modals[m].addEventListener('click', function(e) { if(e.target.className.indexOf('modal-overlay')>=0) e.target.className='modal-overlay'; });
+    }
+});
+
+dbg('✅ 脚本加载完成');
+} catch(err) {
+    dbg('❌ JavaScript 错误: ' + err.message + ' (行:' + (err.lineNumber||'?') + ')');
+    document.body.innerHTML = '<div style="background:red;color:white;padding:20px;font-size:18px;">JavaScript Error: ' + err.message + '</div>' + document.body.innerHTML;
+}
+
+</script>
+</body>
+</html>
