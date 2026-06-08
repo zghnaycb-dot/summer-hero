@@ -500,11 +500,11 @@ function getQuestionsBySeed(dayIndex, bank, count, diff) {
 function getTodaysQuestions(dayOffset, difficulty) {
     dbg('getTodaysQuestions: dayOffset=' + dayOffset + ', difficulty=' + difficulty);
     var all = [];
-    var ml = getQuestionsBySeed(dayOffset, MATH_QUESTIONS, 3, difficulty);
+    var ml = getQuestionsBySeed(dayOffset, MATH_QUESTIONS, 6, difficulty);
     dbg('  数学选了 ' + ml.length + ' 题');
-    var cl = getQuestionsBySeed(dayOffset + 1000, CHINESE_QUESTIONS, 3, difficulty);
+    var cl = getQuestionsBySeed(dayOffset + 1000, CHINESE_QUESTIONS, 5, difficulty);
     dbg('  语文选了 ' + cl.length + ' 题');
-    var el = getQuestionsBySeed(dayOffset + 2000, ENGLISH_QUESTIONS, 2, difficulty);
+    var el = getQuestionsBySeed(dayOffset + 2000, ENGLISH_QUESTIONS, 4, difficulty);
     dbg('  英语选了 ' + el.length + ' 题');
     for (var i = 0; i < ml.length; i++) all.push({text:ml[i].text,options:ml[i].options,correct:ml[i].correct,difficulty:ml[i].difficulty,subject:"math",subjectName:"🔢 数学"});
     for (var j = 0; j < cl.length; j++) all.push({text:cl[j].text,options:cl[j].options,correct:cl[j].correct,difficulty:cl[j].difficulty,subject:"chinese",subjectName:"📖 语文"});
